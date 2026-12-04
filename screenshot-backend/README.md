@@ -1,6 +1,6 @@
 # OSR Education screenshot backend
 
-A separate Cloudflare Worker and **private R2 bucket**. No D1 database, no connection to the student Learning Platform, and no public upload endpoint. A small versioned JSON manifest per application stores captions, ordering and publication state. Conditional R2 writes prevent lost edits. The public website still uses its existing static gallery until the Worker is deployed and the frontend is switched over.
+A separate Cloudflare Worker and **private R2 bucket**. No D1 database, no connection to the student Learning Platform, and no public upload endpoint. A small versioned JSON manifest per application stores captions, ordering and publication state. Conditional R2 writes prevent lost edits. The public website uses the deployed Worker at https://osr-ed-screenshots.tjin-d5a.workers.dev.
 
 ## Deploy (from a terminal you already use with Cloudflare)
 
@@ -58,10 +58,12 @@ Errors use {"error":{"code":"...","message":"..."}}. DELETE may return cleanupPe
 
 This is a public screenshot showcase, not a place for student records. Use demo or synthetic data and review every image and caption before publishing. Crop/redact sensitive content before uploading; export a clean image without EXIF or other metadata. The backend checks size and file signatures, not complete image decoding, embedded metadata, or the presence of identifying information. It does not automatically redact or re-encode images. Only PNG, JPEG and WebP are accepted; SVG and HTML are rejected. Unpublishing and deleting prevent future access through this API, but cannot recall copies visitors already saved.
 
-## Frontend follow-up
+## Administrator frontend
 
-Build a password-protected owner workflow: select app, upload, edit title/caption/alt, preview, review checkbox, publish/unpublish, reorder, remove. The future public gallery can fetch GET /api/galleries/:app and use its returned image URLs. No secret is required for public reads. The existing public gallery is untouched until deployment is verified and its API base is configured.
+Visit https://osr-ed.github.io/admin/ and enter the administrator secret. The manager supports application selection, multi-file private uploads, authenticated previews, title/caption/alt editing, explicit review and publication, unpublishing, ordering and deletion. The secret is retained only in JavaScript memory, never stored in the browser or source code. Locking the manager or leaving the page clears it. Public galleries read only published items from the Worker; no Git commit is required to update screenshots. The administrator page itself is a public static shell; authorization is enforced by the Worker on every private request. The single secret is appropriate for the initial owner-only setup, not shared administrator accounts.
+
+For a first smoke test, use a synthetic or redacted screenshot: upload, confirm it is absent on the public page, preview, enter metadata, review and publish, open the public application page, then unpublish and verify that the public image is no longer served. Repeat with a second image to verify ordering.
 
 ## Testing
 
-`node --test` uses Node's built-in test runner with a mock R2 bucket. It exercises authentication, CORS, draft/publish lifecycle, validation, optimistic concurrency and ordering. Mock tests do not replace a real Worker/R2 smoke test. No Cloudflare resources have been created by this commit.
+`node --test` uses Node's built-in test runner with a mock R2 bucket. It exercises authentication, CORS, draft/publish lifecycle, validation, optimistic concurrency and ordering. Mock tests do not replace a real Worker/R2 smoke test. The owner deployed the Worker and verified health, public gallery reads, and unauthenticated admin rejection. The Node API tests passed in Codespaces. Authenticated browser acceptance testing remains required.
