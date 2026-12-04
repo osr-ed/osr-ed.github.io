@@ -25,9 +25,9 @@ curl "$BASE/api/health"
 curl "$BASE/api/galleries/practice-quizzes"
 ```
 
-The public gallery should be empty initially. Confirm that an unauthenticated request to "$BASE/api/admin/galleries/practice-quizzes" returns 401, and that the bucket does not have public access. If necessary, use the Cloudflare dashboard to set up the Worker and its R2 binding manually.
+A newly created gallery is empty initially. Existing galleries retain their data. Confirm that an unauthenticated request to "$BASE/api/admin/galleries/practice-quizzes" returns 401, and that the bucket does not have public access. If necessary, use the Cloudflare dashboard to set up the Worker and its R2 binding manually.
 
-## API contract v1
+## API contract v2
 
 Paths are relative to the Worker URL. Admin routes require `Authorization: Bearer <secret>`. Browser requests from allowed admin origins support CORS. For every write, send `If-Match` with the ETag from the most recent admin gallery response (including quotes). For a new gallery the ETag is `"0"`. A 409 conflict means refresh and retry; missing revision returns 428.
 
@@ -41,6 +41,7 @@ Paths are relative to the Worker URL. Admin routes require `Authorization: Beare
 | POST | /api/admin/galleries/:app | Raw PNG/JPEG/WebP bytes, creates private draft |
 | GET, HEAD | /api/admin/images/:app/:id | Authenticated preview |
 | PATCH | /api/admin/galleries/:app/:id | Set title, caption, alt, published, reviewed |
+| PUT | /api/admin/galleries/:app/manage | Atomic order, text, publication and explicit deletions; JSON { items: [{id,title,caption,alt,published}], deleteIds: [] } (512 KiB limit) |
 | PUT | /api/admin/galleries/:app/order | JSON object { "ids": [all screenshot IDs in desired order] } |
 | DELETE | /api/admin/galleries/:app/:id | Remove screenshot from gallery and delete object |
 
@@ -50,7 +51,7 @@ PATCH example:
 ```json
 {"title":"Practice question","caption":"Students answer a question and review feedback.","alt":"Example practice question with answer choices","published":true,"reviewed":true}
 ```
-Review must be confirmed explicitly when publishing or editing published metadata. Title, caption and alt text must be nonempty to publish. Set published:false to unpublish. Publication is not automatic on upload. Admin responses include a new ETag and items; public results include only id, title, caption, alt, and the absolute image URL (width/height null until dimensions are supported). No storage keys or secret values are exposed to visitors. Render text with textContent, not innerHTML.
+Titles, captions, and alt text are optional. The authenticated owner can publish image-only screenshots. Publication requires an explicit publish action, not an acknowledgement checkbox. Set published:false to unpublish. Publication is not automatic on upload. Admin responses include a new ETag and items; public results include only id, title, caption, alt, and the absolute image URL (width/height null until dimensions are supported). No storage keys or secret values are exposed to visitors. Render text with textContent, not innerHTML.
 
 Errors use {"error":{"code":"...","message":"..."}}. DELETE may return cleanupPending:true if storage deletion failed; the removed record is already inaccessible through the public API. A rare interrupted upload can leave an unreferenced private object; review private bucket objects against the manifests before manually cleaning them up. Do not apply a lifecycle deletion rule to all images.
 
@@ -60,10 +61,14 @@ This is a public screenshot showcase, not a place for student records. Use demo 
 
 ## Administrator frontend
 
-Visit https://osr-ed.github.io/admin/ and enter the administrator secret. The manager supports application selection, multi-file private uploads, authenticated previews, title/caption/alt editing, explicit review and publication, unpublishing, ordering and deletion. The secret is retained only in JavaScript memory, never stored in the browser or source code. Locking the manager or leaving the page clears it. Public galleries read only published items from the Worker; no Git commit is required to update screenshots. The administrator page itself is a public static shell; authorization is enforced by the Worker on every private request. The single secret is appropriate for the initial owner-only setup, not shared administrator accounts.
+Visit https://osr-ed.github.io/admin/ and enter the administrator secret. The manager supports application selection, multi-file private uploads, authenticated previews, title/caption/alt editing, optional text and bulk publication, unpublishing, ordering and deletion. The secret is retained only in JavaScript memory, never stored in the browser or source code. Locking the manager or leaving the page clears it. Public galleries read only published items from the Worker; no Git commit is required to update screenshots. The administrator page itself is a public static shell; authorization is enforced by the Worker on every private request. The single secret is appropriate for the initial owner-only setup, not shared administrator accounts.
 
-For a first smoke test, use a synthetic or redacted screenshot: upload, confirm it is absent on the public page, preview, enter metadata, review and publish, open the public application page, then unpublish and verify that the public image is no longer served. Repeat with a second image to verify ordering.
+For a first smoke test, use a synthetic or redacted screenshot: upload, confirm it is absent on the public page, preview, reorder, and publish without metadata, open the public application page, then unpublish and verify that the public image is no longer served. Repeat with a second image to verify ordering.
 
 ## Testing
 
-`node --test` uses Node's built-in test runner with a mock R2 bucket. It exercises authentication, CORS, draft/publish lifecycle, validation, optimistic concurrency and ordering. Mock tests do not replace a real Worker/R2 smoke test. The owner deployed the Worker and verified health, public gallery reads, and unauthenticated admin rejection. The Node API tests passed in Codespaces. Authenticated browser acceptance testing remains required.
+`node --test` uses Node's built-in test runner with a mock R2 bucket. It exercises authentication, CORS, draft/publish lifecycle, validation, optimistic concurrency and ordering. Mock tests do not replace a real Worker/R2 smoke test. The owner deployed the Worker and verified health, public gallery reads, and unauthenticated admin rejection. Run the revised Node API tests before deploying v2. Authenticated browser acceptance testing remains required.
+
+## Upgrade existing deployment
+
+From the existing Codespace, run `git pull --ff-only`, then from screenshot-backend run `node --test && npx --yes wrangler@4 deploy`. Do not recreate the bucket or administrator secret. Existing manifests and objects are compatible; no migration is required. The new admin page requires API v2. `/api/health` returns `apiVersion:2` after deployment. The `manage` endpoint requires every existing screenshot ID exactly once in items or deleteIds. All changes commit in a single conditional manifest write; physical deletion follows publication of the new manifest. The new manager stages order, visibility and deletions locally until Save changes or Publish all. Publish all publishes every remaining screenshot, while Save changes preserves staged visibility. Uploads are immediately stored privately. No automatic publication occurs on upload.

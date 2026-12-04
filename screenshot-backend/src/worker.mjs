@@ -44,10 +44,7 @@ function createBackend(){
      next.published=data.published;
    }
    if(Object.hasOwn(data,"reviewed")&&typeof data.reviewed!=="boolean")fail(400,"invalid_metadata","reviewed must be boolean.");
-   const changed=["title","caption","alt"].some(k=>next[k]!==item[k]);
-   // Any newly published or edited public content requires explicit review.
-   if(next.published&&(!item.published||changed)&&data.reviewed!==true)fail(400,"review_required","Confirm that the image and its text contain no sensitive information.");
-   if(next.published&&(!next.title||!next.caption||!next.alt))fail(400,"metadata_required","Title, caption and alt text are required before publication.");
+   // Text is optional. Publication is an explicit authenticated owner action.
    return next;
  }
  function orderItems(items,ids){
@@ -55,6 +52,17 @@ function createBackend(){
    const byId=new Map(items.map(i=>[i.id,i]));
    if(ids.some(id=>!byId.has(id)))fail(400,"invalid_order","Provide every screenshot ID exactly once.");
    return ids.map(id=>byId.get(id));
+ }
+ function manageItems(items,data,now){
+   if(!data||!Array.isArray(data.items)||!Array.isArray(data.deleteIds))fail(400,"invalid_layout","Provide items and deleteIds arrays.");
+   const byId=new Map(items.map(x=>[x.id,x]));
+   const ids=[...data.items.map(x=>x?.id),...data.deleteIds];
+   if(ids.length!==items.length||new Set(ids).size!==ids.length||ids.some(id=>!isId(id)||!byId.has(id)))fail(400,"invalid_layout","Every current screenshot must be included exactly once or explicitly deleted.");
+   const next=data.items.map(({id,...values})=>{
+     const previous=byId.get(id),updated=patchItem(previous,values,now);
+     return ["title","caption","alt","published"].every(k=>previous[k]===updated[k])?previous:updated;
+   });
+   return {items:next,deleteIds:data.deleteIds};
  }
  function sniff(bytes){
    const b=bytes,match=(start,arr)=>arr.every((v,i)=>b[start+i]===v);
@@ -72,9 +80,9 @@ function createBackend(){
    if(!total)fail(400,"empty_body","A request body is required.");
    const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}return bytes;
  }
- async function readJson(req){
+ async function readJson(req,limit=MAX_JSON){
    if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get("Content-Type")||""))fail(415,"unsupported_type","Use application/json.");
-   const bytes=await readBytes(req,MAX_JSON);
+   const bytes=await readBytes(req,limit);
    try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}catch{fail(400,"invalid_json","Invalid JSON.");}
  }
  function publicItem(item,origin,app){return {id:item.id,title:item.title,caption:item.caption,alt:item.alt,image:`${origin}/api/images/${app}/${item.id}`,width:null,height:null};}
@@ -103,8 +111,8 @@ function createBackend(){
  }
  async function route(req,env,origin,parts,admin){
    const method=req.method,kind=parts[admin?2:1],app=parts[admin?3:2],id=parts[admin?4:3],extra=parts.length>(admin?5:4);
-   if(!extra&&!admin&&parts.length===2&&kind==="health"&&method==="GET")return json({ok:true,service:"osr-ed-screenshots",apiVersion:1});
-   if(admin&&parts.length===3&&kind==="apps"&&method==="GET")return json({apps,maxBytes:MAX_BYTES,maxItems:MAX_ITEMS});
+   if(!extra&&!admin&&parts.length===2&&kind==="health"&&method==="GET")return json({ok:true,service:"osr-ed-screenshots",apiVersion:2});
+   if(admin&&parts.length===3&&kind==="apps"&&method==="GET")return json({apps,maxBytes:MAX_BYTES,maxItems:MAX_ITEMS,apiVersion:2});
    if(!apps.includes(app)||extra)fail(404,"not_found","Not found.");
    if(!env.SCREENSHOTS)fail(503,"storage_unconfigured","Screenshot storage is not configured.");
    const bucket=env.SCREENSHOTS;
@@ -140,6 +148,15 @@ function createBackend(){
        throw error;
      }
      return json({app,version:next.version,item:adminItem(item,origin,app),items:next.items.map(x=>adminItem(x,origin,app))},201,{"ETag":revision(next)});
+   }
+   if(method==="PUT"&&id==="manage"){
+     // One conditional manifest write for order, optional text, publication and explicit deletions.
+     const data=await readJson(req,512*1024);
+     const next=manageItems(m.items,data,new Date().toISOString());
+     const saved=await save(bucket,app,m,next.items);
+     let cleanupPending=false;
+     for(const id of next.deleteIds){try{await bucket.delete(imageKey(app,id));}catch{cleanupPending=true;}}
+     return json({app,version:saved.version,items:saved.items.map(x=>adminItem(x,origin,app)),cleanupPending},200,{"ETag":revision(saved)});
    }
    if(method==="PUT"&&id==="order"){
      const data=await readJson(req);
@@ -183,7 +200,7 @@ function createBackend(){
      return decorate(json({error:{code:e.code,message:e.message}},e.status),req,env,admin);
    }
  }
- return {handle,load,save,patchItem,orderItems,sniff,apps};
+ return {handle,load,save,patchItem,orderItems,manageItems,sniff,apps};
 }
 const backend=createBackend();
 export const testing=backend;

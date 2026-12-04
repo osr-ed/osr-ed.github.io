@@ -7,7 +7,7 @@
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const button=(text,cls,label)=>{const n=make('button',cls,text);n.type='button';if(label)n.setAttribute('aria-label',label);return n;};
   const iconButton=(cls,label,shape)=>{const b=button('',cls,label),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');path.setAttribute('d',shape);svg.append(path);b.append(svg);return b;};
-  const setImage=(img,entry)=>{img.alt=entry.alt;img.referrerPolicy='no-referrer';img.decoding='async';img.src=entry.image;};
+  const setImage=(img,entry)=>{img.alt=entry.alt||entry.title||'Application screenshot';img.referrerPolicy='no-referrer';img.decoding='async';img.src=entry.image;};
   try{
     const response=await fetch(base+'/api/galleries/'+encodeURIComponent(app),{cache:'no-store',redirect:'error'});
     if(!response.ok)return;
@@ -36,13 +36,13 @@
     const caption=make('div','screenshot-viewer-caption'),title=make('h3'),description=make('p');
     caption.setAttribute('aria-live','polite');caption.setAttribute('aria-atomic','true');caption.append(title,description);
     const footer=make('div','screenshot-viewer-footer'),dots=make('div','screenshot-viewer-dots'),full=make('a','screenshot-full-link','Open full-size image ↗');full.target='_blank';full.rel='noopener noreferrer';
-    const dotButtons=entries.map((entry,i)=>{const dot=button(String(i+1),'screenshot-viewer-dot','View screenshot '+(i+1)+': '+entry.title);dot.addEventListener('click',()=>show(i));dots.append(dot);return dot;});
+    const dotButtons=entries.map((entry,i)=>{const dot=button(String(i+1),'screenshot-viewer-dot','View screenshot '+(i+1)+(entry.title?': '+entry.title:''));dot.addEventListener('click',()=>show(i));dots.append(dot);return dot;});
     if(entries.length===1){prev.hidden=true;next.hidden=true;dots.hidden=true;stage.classList.add('single-image');}
     footer.append(dots,full);content.append(stage,caption,footer);panel.append(header,content);dialog.append(panel);
     function show(i){
       index=(i+entries.length)%entries.length;
       const entry=entries[index];
-      counter.textContent=(index+1)+' / '+entries.length;title.textContent=entry.title;description.textContent=entry.caption;full.href=entry.image;
+      counter.textContent=(index+1)+' / '+entries.length;title.textContent=entry.title;description.textContent=entry.caption;title.hidden=!entry.title.trim();description.hidden=!entry.caption.trim();caption.hidden=title.hidden&&description.hidden;full.href=entry.image;
       dotButtons.forEach((dot,j)=>{if(j===index)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});
       frame.replaceChildren();frame.setAttribute('aria-busy','true');
       const img=make('img'),message=make('span','screenshot-unavailable','Loading screenshot…');activeImage=img;frame.append(message,img);
