@@ -48,3 +48,11 @@
 .screenshot-full-link{font-size:13px}
 .screenshot-viewer button:focus-visible,.screenshot-cover:focus-visible{outline:3px solid #438c72;outline-offset:3px}
 @media(max-width:580px){.screenshot-viewer{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:10px}.screenshot-viewer-header{padding:8px 12px}.screenshot-viewer-content{padding:9px}.screenshot-viewer-stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.screenshot-viewer-arrow{width:32px;height:44px}.screenshot-viewer-frame img{height:clamp(180px,48dvh,500px)}.screenshot-viewer-caption{padding:0 4px;margin-top:12px}.screenshot-viewer-footer{padding-inline:4px}}
+
+/* Center gallery navigation icons independently of text font metrics. */
+.screenshot-viewer .screenshot-viewer-arrow,.screenshot-viewer .screenshot-viewer-close{display:grid;place-items:center;padding:0;line-height:1;align-self:center;flex:none;color:var(--accent)}
+.screenshot-viewer .screenshot-viewer-arrow{width:44px;height:44px;border-radius:50%;background:#fff;border-color:#c6d8cf}
+.screenshot-viewer .screenshot-viewer-arrow:hover{background:#e8f0eb;border-color:#8caa99}
+.screenshot-viewer .screenshot-viewer-arrow svg{width:24px;height:24px;stroke-width:2.2;display:block}
+.screenshot-viewer .screenshot-viewer-close svg{width:20px;height:20px;stroke-width:2;display:block}
+@media(max-width:580px){.screenshot-viewer-stage{grid-template-columns:36px minmax(0,1fr) 36px}.screenshot-viewer-stage.single-image{grid-template-columns:minmax(0,1fr)}.screenshot-viewer .screenshot-viewer-arrow{width:36px;height:36px}.screenshot-viewer .screenshot-viewer-arrow svg{width:21px;height:21px}}

@@ -6,6 +6,7 @@
   if(!/^[a-z0-9-]+$/.test(app))return;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const button=(text,cls,label)=>{const n=make('button',cls,text);n.type='button';if(label)n.setAttribute('aria-label',label);return n;};
+  const iconButton=(cls,label,shape)=>{const b=button('',cls,label),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');path.setAttribute('d',shape);svg.append(path);b.append(svg);return b;};
   const setImage=(img,entry)=>{img.alt=entry.alt;img.referrerPolicy='no-referrer';img.decoding='async';img.src=entry.image;};
   try{
     const response=await fetch(base+'/api/galleries/'+encodeURIComponent(app),{cache:'no-store',redirect:'error'});
@@ -27,10 +28,10 @@
     const dialog=make('dialog','screenshot-viewer');dialog.setAttribute('aria-labelledby','screenshot-viewer-heading');
     const panel=make('div','screenshot-viewer-panel'),header=make('div','screenshot-viewer-header'),heading=make('h2',null,'Screenshots');heading.id='screenshot-viewer-heading';
     const counter=make('span','screenshot-viewer-counter');counter.setAttribute('aria-live','polite');counter.setAttribute('aria-atomic','true');
-    const close=button('×','screenshot-viewer-close','Close screenshot viewer');header.append(heading,counter,close);
+    const close=iconButton('screenshot-viewer-close','Close screenshot viewer','M6 6l12 12M18 6L6 18');header.append(heading,counter,close);
     const content=make('div','screenshot-viewer-content'),stage=make('div','screenshot-viewer-stage'),frame=make('div','screenshot-viewer-frame');
     frame.setAttribute('aria-busy','false');
-    const prev=button('‹','screenshot-viewer-arrow','Previous screenshot'),next=button('›','screenshot-viewer-arrow','Next screenshot');
+    const prev=iconButton('screenshot-viewer-arrow','Previous screenshot','M15 5l-7 7 7 7'),next=iconButton('screenshot-viewer-arrow','Next screenshot','M9 5l7 7-7 7');
     stage.append(prev,frame,next);
     const caption=make('div','screenshot-viewer-caption'),title=make('h3'),description=make('p');
     caption.setAttribute('aria-live','polite');caption.setAttribute('aria-atomic','true');caption.append(title,description);
