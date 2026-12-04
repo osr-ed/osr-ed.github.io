@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An educator-led portfolio of practical educational tools and AI-assisted innovation.">
+<title>One Step Removed Education</title>
+<style>
+:root{color-scheme:light;--ink:#243430;--muted:#52635e;--accent:#245b4c;--line:#dce4df;--paper:#fafbf9;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid #438c72;outline-offset:4px}header,main,footer{max-width:1080px;margin:auto;padding:0 30px}header{padding-top:38px;padding-bottom:22px;border-bottom:1px solid var(--line)}h1{font-size:clamp(28px,4.7vw,46px);line-height:1.15;letter-spacing:-.045em;margin:0 0 20px;font-weight:680}nav{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:14px}nav a{text-decoration:none;color:var(--muted)}nav a:hover{text-decoration:underline}section{scroll-margin-top:20px;padding:32px 0;border-bottom:1px solid var(--line)}.intro{max-width:780px;font-size:18px;padding:25px 0 28px}p{margin:0 0 12px}p:last-child{margin-bottom:0}h2{font-size:24px;letter-spacing:-.025em;line-height:1.25;margin:0 0 18px}h3{font-size:18px;line-height:1.35;margin:0 0 7px}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.project{display:flex;flex-direction:column;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:21px}.project.featured{grid-column:1/-1}.top{display:flex;gap:13px;align-items:flex-start}.symbol{display:grid;place-items:center;width:40px;height:40px;flex:none;background:#edf4ef;border-radius:9px;color:var(--accent)}.symbol svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 15px}.meta span+span:before{content:"·";margin-right:15px;color:#9aa9a2}.project p{font-size:15px}.project details{border-top:1px solid var(--line);padding-top:10px;font-size:14px}summary{cursor:pointer;font-weight:600;color:var(--accent)}details[open] summary{margin-bottom:12px}.actions{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:14px;font-weight:600}.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px 24px}.principles h3{font-size:15px}.principles p{font-size:14px;color:var(--muted)}.support{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.support div{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--white);font-size:14px}.support strong{display:block;margin-bottom:5px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}.note{font-size:13px;color:var(--muted)}footer{padding-top:24px;padding-bottom:36px;font-size:13px;color:var(--muted)}@media(max-width:680px){header,main,footer{padding-left:18px;padding-right:18px}.grid,.principles,.support,.cols{grid-template-columns:1fr}.project.featured{grid-column:auto}.intro{font-size:16px}section{padding:25px 0}.project{padding:17px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>One Step Removed Education</h1>
+<nav aria-label="Main navigation"><a href="#applications">Applications</a><a href="#about">About</a><a href="#takeout">Takeout</a><a href="#resources">Open resources</a><a href="#collaborate">Collaborate</a></nav>
+</header>
+<main>
+<section class="intro" aria-label="Introduction">
+<p>I'm Taemin Jin, a nursing educator at Azusa Pacific University. I develop practical tools to address everyday challenges in teaching and learning, using AI to build educational experiences without requiring students to interact with AI themselves.</p>
+</section>
+<section id="applications">
+<h2>Applications</h2>
+<!-- Add or edit project cards here. Only include approved public information and links. -->
+<div class="grid">
+<article class="project featured">
+<div class="top"><div class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5-10-5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg></div><div><h3>Learning Platform</h3><div class="meta"><span>Active</span><span>Authorized students and faculty</span><span>Implementation difficulty 3/3</span></div></div></div>
+<p>Course-specific practice quizzing, learning activities, and tools that encourage consistent, distributed study.</p>
+<details><summary>Practice quizzing: the One Step Removed approach</summary><p>Practice questions are developed with AI assistance, reviewed by an educator, and delivered through a shared learning platform. Students can benefit from the same resources without needing an AI subscription or generating their own questions.</p><p>Reusable questions reduce redundant generation and support consistent quality. Independent knowledge reinforcement can also create more room for classroom discussion, clinical reasoning, and application. Practice quizzing is a complement to, not a replacement for, other forms of learning.</p><p><strong>What's possible:</strong> Adaptive learning experiences can be implemented through conventional software and curated content without calling a generative AI model for every interaction.</p><p class="note">Cloudflare Workers · D1 · Google authentication · Google Sheets</p></details>
+<div class="actions"><a href="https://learning-platform.tjin-d5a.workers.dev">Launch application ↗</a><a href="#takeout">About Takeout</a></div>
+</article>
+<article class="project">
+<div class="top"><div class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8"/></svg></div><div><h3>SON Syllabus Generator</h3><div class="meta"><span>Pre-launch</span><span>Faculty</span><span>Difficulty 3/3</span></div></div></div>
+<p>A workflow for developing consistent, curriculum-aligned syllabi and generating editable documents.</p>
+<details><summary>About the application</summary><p>Connect official course information, faculty-entered details, and document templates to reduce repetitive syllabus preparation.</p><p><strong>What's possible:</strong> Similar document automation can support standardized reports, forms, and other faculty workflows.</p><p class="note">Google Apps Script · Sheets · Docs</p></details>
+</article>
+<article class="project">
+<div class="top"><div class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h8"/></svg></div><div><h3>ATI Collaboration</h3><div class="meta"><span>Planning</span><span>Faculty</span><span>Difficulty 3/3 (tentative)</span></div></div></div>
+<p>A proposed application to help nursing faculty coordinate educational resources and assignments across a program.</p>
+<details><summary>About the project</summary><p>Explore shared data, collaborative editing, and program-wide coordination while keeping access restricted to authorized users.</p></details>
+</article>
+<article class="project">
+<div class="top"><div class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></div><div><h3>Health Assessment Resources</h3><div class="meta"><span>In development</span><span>Educational resources</span></div></div></div>
+<p>Nursing-focused instructional materials intended to support accessible health assessment education.</p>
+<details><summary>About the project</summary><p>Explore reusable learning resources and an online textbook. Public release details remain to be determined.</p></details>
+</article>
+</div>
+</section>
+<section id="about">
+<h2>About</h2>
+<p>One Step Removed Education is currently a personal portfolio of educational tools I have developed in response to challenges encountered in my teaching practice. I hope it will evolve into a shared platform for educators who share similar philosophical commitments and want to collaborate, exchange resources, and explore the possibilities of AI-assisted educational technology.</p>
+<details style="margin-top:18px"><summary>Guiding principles</summary>
+<div class="principles">
+<div><h3>Educator-driven innovation</h3><p>By educators, for educators. Solve practical problems arising from everyday teaching.</p></div>
+<div><h3>Equitable access</h3><p>Students should not need AI accounts, premium subscriptions, or advanced prompting skills.</p></div>
+<div><h3>Quality and accountability</h3><p>Educators remain responsible for the accuracy and quality of instructional materials.</p></div>
+<div><h3>Purposeful educational design</h3><p>Choose technology to serve learning objectives, not the other way around.</p></div>
+<div><h3>Efficiency and human connection</h3><p>Reduce tedious work to create more time for meaningful interaction, mentorship, and higher-order learning.</p></div>
+<div><h3>Preservation of the educator's role</h3><p>Support professional judgment and human-led teaching and assessment rather than substituting for them.</p></div>
+<div><h3>Responsible resource utilization</h3><p>Develop, refine, reuse, and share materials to avoid unnecessary duplication of computational work.</p></div>
+<div><h3>Privacy and protection</h3><p>Protect student information and avoid requiring students to submit their work to generative AI services.</p></div>
+<div><h3>Knowledge sharing and collaboration</h3><p>Share resources and technical knowledge responsibly, preserve attribution, and support educator-led adaptation.</p></div>
+</div></details>
+</section>
+<section id="takeout">
+<h2>Takeout</h2>
+<p>Interested in adapting an application for your own setting? The proposed Takeout service would prepare transferable code, configuration guidance, and instructions you can give to your preferred AI development tool. Packages would be prepared upon request rather than maintained as a separate library.</p>
+<p>Some assembly is required: account setup, permissions, service connections, troubleshooting, and independent testing. Patience, persistence, and attention to detail matter more than familiarity with every line of code.</p>
+<div class="support"><div><strong>Difficulty 1/3</strong>Fewer components and configuration steps.</div><div><strong>Difficulty 2/3</strong>Multiple services, permissions, or integrations.</div><div><strong>Difficulty 3/3</strong>Complex infrastructure, authentication, or databases.</div></div>
+<p class="note">Ratings are relative estimates. Takeout availability, support arrangements, and distribution permissions are still being explored.</p>
+</section>
+<section class="cols">
+<div id="resources"><h2>Open resources</h2><p>Explore plans for sharing original practice questions and other educational resources. Future contributions would preserve authorship and allow educators to choose which materials to adopt.</p><p class="note">Public downloads are not yet available.</p></div>
+<div id="collaborate"><h2>Collaborate</h2><p>I welcome conversations with fellow educators who share these principles, whether you want to exchange ideas, contribute resources, or explore what educational technology can make possible.</p><p><a href="mailto:tjin@apu.edu?subject=One%20Step%20Removed%20Education">Contact me</a></p></div>
+</section>
+</main>
+<footer><p>One Step Removed Education · Taemin Jin, MSN, RN</p><p>Portfolio preview. Institutional affiliation is provided for identification and does not imply university sponsorship or endorsement.</p></footer>
+</body>
+</html>
