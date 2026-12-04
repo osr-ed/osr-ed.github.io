@@ -27,13 +27,33 @@
     if(r.status===401){if(dirty.size)throw Error('Administrator secret was rejected. Your edits are still here; export a text backup before locking and unlocking again.');clearSession();throw Error('Administrator secret was rejected. Unlock the manager again.');}
     if(!r.ok){let d;try{d=await r.json()}catch{}const e=Error(d?.error?.message||'Request failed ('+r.status+').');e.status=r.status;throw e;}
     if(blob)return r.blob();
-    const data=await r.json();const version=r.headers.get('ETag');return {data,version};
+    const data=await r.json();
+    // The API's numeric version is authoritative. HTTP intermediaries may weaken or rewrite ETag headers.
+    const version=Number.isSafeInteger(data.version)&&data.version>=0?'"'+data.version+'"':null;
+    return {data,version};
   }
   const path=()=>'/api/admin/galleries/'+encodeURIComponent(app);
   function discardAllowed(){return dirty.size===0||window.confirm('Discard unsaved caption changes?');}
   function apply(result,{savedId=null,reset=false}={}){if(!result.version||!Array.isArray(result.data.items)||result.data.app!==app)throw Error('Unexpected gallery response.');etag=result.version;items=result.data.items;if(reset){resetEdits();revokePreviews();}if(savedId){dirty.delete(savedId);drafts.delete(savedId);}const ids=new Set(items.map(x=>x.id));for(const id of drafts.keys())if(!ids.has(id)){drafts.delete(id);dirty.delete(id);}for(const [id,u] of previews)if(!ids.has(id)){URL.revokeObjectURL(u);previews.delete(id);}render();}
   async function load(){apply(await request(path()),{reset:true});}
-  async function task(fn){if(busy)return;setBusy(true);notice('');try{await fn()}catch(e){notice(e.message,true);if(e.status===409)notice('Another edit changed this gallery. Your unsaved text is still here. Copy it if needed, then refresh before trying again.',true);}finally{setBusy(false);}}
+  function unchanged(a,b){return !!a&&!!b&&a.id===b.id&&a.updatedAt===b.updatedAt&&a.published===b.published&&fields.every(k=>a[k]===b[k]);}
+  async function saveItem(id,data){
+    const target=path()+'/'+encodeURIComponent(id),options={method:'PATCH',write:true,type:'application/json',body:JSON.stringify(data)};
+    try{apply(await request(target,options),{savedId:id});}
+    catch(e){
+      if(e.status!==409)throw e;
+      const latest=await request(path());
+      if(!latest.version||latest.data.app!==app||!Array.isArray(latest.data.items))throw Error('Unexpected gallery response.');
+      // Rebase only when all edited items and the target still match the saved copies.
+      // Do not auto-retry against changed/deleted content or silently discard pending edits.
+      const ids=new Set([...dirty,id]),remote=new Map(latest.data.items.map(x=>[x.id,x]));
+      if([...ids].some(x=>!unchanged(items.find(y=>y.id===x),remote.get(x))))throw Object.assign(Error('A screenshot you are editing has changed on the server. Compare your backup with the saved gallery before retrying.'),{status:409});
+      apply(latest);
+      try{apply(await request(target,options),{savedId:id});}
+      catch(retry){if(retry.status===409)retry.message='Save still conflicts after checking the latest gallery. Do not discard your backup.';throw retry;}
+    }
+  }
+  async function task(fn){if(busy)return;setBusy(true);notice('');try{await fn()}catch(e){notice(e.message,true);if(e.status===409)notice(e.message+' Unsaved text is preserved. Export a backup before refreshing.',true);}finally{setBusy(false);}}
   function field(parent,label,key,value,max,multiline=false){const l=el('label',label),n=el(multiline?'textarea':'input');n.value=value||'';n.maxLength=max;n.dataset.field=key;l.append(n);parent.append(l);return n;}
   function render(){
     ui.items.replaceChildren();$('count').textContent=items.length+' screenshot'+(items.length===1?'':'s');$('empty').hidden=items.length!==0;
@@ -56,7 +76,7 @@
       const values=()=>({title:title.value.trim(),caption:caption.value.trim(),alt:alt.value.trim()});
       function track(){const v={title:title.value,caption:caption.value,alt:alt.value,reviewed:check.checked};drafts.set(item.id,v);if(fields.some(k=>v[k]!==item[k]))dirty.add(item.id);else dirty.delete(item.id);flag.hidden=!dirty.has(item.id);updateDirty();}
       for(const n of [title,caption,alt])n.addEventListener('input',()=>{check.checked=false;track();});check.addEventListener('change',track);
-      const patch=async data=>{apply(await request(path()+'/'+encodeURIComponent(item.id),{method:'PATCH',write:true,type:'application/json',body:JSON.stringify(data)}),{savedId:item.id});};
+      const patch=async data=>{await saveItem(item.id,data);};
       const actions=el('div',undefined,'editor-actions');
       actions.append(button(item.published?'Save changes':'Save draft',()=>{const v=values();if(item.published&&(!v.title||!v.caption||!v.alt||!check.checked)){notice('Complete all fields and confirm your review before updating published text.',true);return;}task(async()=>{await patch({...v,reviewed:check.checked});notice(item.published?'Changes saved.':'Draft saved.');});},'launch'));
       actions.append(button(item.published?'Unpublish':'Publish',()=>{if(item.published){if(dirty.has(item.id)&&!window.confirm('Unpublish and discard unsaved text changes?'))return;task(async()=>{await patch({published:false});notice('Screenshot unpublished.');});return;}const v=values();if(!v.title||!v.caption||!v.alt||!check.checked){notice('Complete the title, caption and image description, then confirm your review.',true);return;}task(async()=>{await patch({...v,published:true,reviewed:true});notice('Screenshot published.');});}));
@@ -74,7 +94,7 @@
   $('upload-form').addEventListener('submit',e=>{e.preventDefault();const files=[...ui.file.files];if(!files.length)return;if(items.length+files.length>maxItems){notice('This gallery would exceed '+maxItems+' screenshots.',true);return;}if(files.some(f=>!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>maxBytes||!f.size)){notice('Choose nonempty PNG, JPEG or WebP files no larger than 10 MiB.',true);return;}task(async()=>{let done=0;try{for(const f of files){notice('Uploading '+(done+1)+' of '+files.length+' as private drafts…');const result=await request(path(),{method:'POST',write:true,body:f,type:f.type});apply(result);done++;}ui.file.value='';notice(done+' screenshot'+(done===1?'':'s')+' uploaded as private drafts. Add captions and publish when ready.');}catch(e){ui.file.value='';if(done)notice(done+' uploaded before the remaining upload failed.',true);e.message=(done?done+' uploaded. ':'')+e.message;throw e;}});});
   $('save-all').addEventListener('click',()=>task(async()=>{
     const ids=items.filter(x=>!x.published&&dirty.has(x.id)).map(x=>x.id);let done=0;
-    try{for(const id of ids){const v=drafts.get(id);if(!v)continue;const data=Object.fromEntries(fields.map(k=>[k,v[k].trim()]));notice('Saving draft '+(done+1)+' of '+ids.length+'…');apply(await request(path()+'/'+encodeURIComponent(id),{method:'PATCH',write:true,type:'application/json',body:JSON.stringify(data)}),{savedId:id});done++;}}
+    try{for(const id of ids){const v=drafts.get(id);if(!v)continue;const data=Object.fromEntries(fields.map(k=>[k,v[k].trim()]));notice('Saving draft '+(done+1)+' of '+ids.length+'…');await saveItem(id,data);done++;}}
     catch(e){e.message=done+' draft(s) saved. Remaining unsaved edits are still here. '+e.message;throw e;}
     notice(done+' draft(s) saved. '+(dirty.size?'Published screenshots with unsaved edits must be reviewed and saved individually.':'All text changes saved. No screenshots were published.'));
   }));
@@ -90,7 +110,7 @@
       const hasIds=data.items.every(x=>typeof x.id==='string');
       if(hasIds&&new Set(data.items.map(x=>x.id)).size!==items.length)throw Error('Backup has duplicate IDs.');
       if(!hasIds&&data.items.some(x=>x.id!==undefined))throw Error('Backup has inconsistent IDs.');
-      const pairs=data.items.map((v,i)=>{const item=hasIds?byId.get(v.id):items[i];if(!item||v.savedTitle!==(item.title||'Untitled screenshot')||v.published!==item.published)throw Error('Backup does not match the saved gallery. Do not restore after changing its order or contents.');for(const [k,max] of [['title',120],['caption',1000],['alt',400]])if(typeof v[k]!=='string'||v[k].length>max)throw Error('Backup has an invalid '+k+' field.');return [item,v];});
+      const pairs=data.items.map((v,i)=>{const item=hasIds?byId.get(v.id):items[i];if(!item||v.published!==item.published||(!(hasIds&&fields.every(k=>v[k].trim()===item[k]))&&v.savedTitle!==(item.title||'Untitled screenshot')))throw Error('Backup does not match the saved gallery. Do not restore after changing its order or contents.');for(const [k,max] of [['title',120],['caption',1000],['alt',400]])if(typeof v[k]!=='string'||v[k].length>max)throw Error('Backup has an invalid '+k+' field.');return [item,v];});
       if(!window.confirm(hasIds?'Restore this backup as unsaved text edits?':'This older backup matches by screenshot order, not by ID. Restore the text, then load each preview and verify the matching image before saving. Continue?'))return;
       for(const [item,v] of pairs){drafts.set(item.id,{title:v.title,caption:v.caption,alt:v.alt,reviewed:false});if(fields.some(k=>v[k]!==item[k]))dirty.add(item.id);else dirty.delete(item.id);}
       $('recovery-text').value='';render();notice('Backup restored as unsaved edits. Verify each screenshot preview, then click Save all drafts.');
