@@ -10,3 +10,41 @@
 
 /* Keep the contact link adjacent to the site attribution. */
 .footer-top{justify-content:flex-start;align-items:baseline;gap:6px 12px;margin-bottom:0}.footer-top a{white-space:nowrap}
+
+/* Product-style screenshot preview and accessible modal gallery. */
+.screenshot-grid{display:block}
+.screenshot-cover{display:block;width:min(100%,560px);padding:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--white);font:inherit;color:var(--accent);cursor:pointer;text-align:left}
+.screenshot-cover:hover{border-color:#6f9a85;box-shadow:0 3px 14px #24343012}
+.screenshot-cover-frame{display:block;position:relative;background:#f1f4f1;min-height:80px}
+.screenshot-cover-frame img{display:block;width:100%;max-height:340px;object-fit:contain;border:0;border-radius:0}
+.screenshot-cover-count{position:absolute;right:10px;bottom:10px;padding:4px 10px;border-radius:5px;background:#243430ed;color:white;font-size:12px;font-weight:600}
+.screenshot-cover-label{display:block;padding:11px 14px;font-size:14px;font-weight:650}
+.screenshot-viewer-open{overflow:hidden}
+.screenshot-viewer{padding:0;border:1px solid var(--line);border-radius:14px;width:min(1050px,calc(100vw - 36px));max-width:none;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);background:var(--white);color:var(--ink);overflow:hidden;box-shadow:0 18px 70px #0004}
+.screenshot-viewer::backdrop{background:#14251ee0}
+.screenshot-viewer[open]{display:flex;flex-direction:column}
+.screenshot-viewer-panel{display:flex;flex-direction:column;min-height:0;max-height:inherit;width:100%}
+.screenshot-viewer-header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);flex:none}
+.screenshot-viewer-header h2{font-size:17px;margin:0;flex:1}
+.screenshot-viewer-counter{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.screenshot-viewer button{font:inherit;cursor:pointer;color:var(--accent);border:1px solid var(--line);background:var(--white);border-radius:7px}
+.screenshot-viewer button:hover{background:#edf4ef}
+.screenshot-viewer button[hidden],.screenshot-viewer [hidden],.screenshot-cover [hidden]{display:none!important}
+.screenshot-viewer-close{width:40px;height:40px;font-size:26px!important;line-height:1}
+.screenshot-viewer-content{padding:16px;overflow:auto;min-height:0}
+.screenshot-viewer-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.screenshot-viewer-stage.single-image{grid-template-columns:minmax(0,1fr)}
+.screenshot-viewer-frame{display:grid;place-items:center;min-width:0;min-height:160px;background:#f1f4f1;border-radius:8px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.screenshot-viewer-frame img{width:100%;height:clamp(180px,55vh,620px);height:clamp(180px,55dvh,620px);object-fit:contain;border:0;border-radius:0;display:block}
+.screenshot-viewer-arrow{width:44px;height:48px;font-size:34px!important;line-height:1}
+.screenshot-unavailable{display:block;padding:24px;color:var(--muted);font-size:14px;text-align:center}
+.screenshot-viewer-caption{max-width:800px;margin:16px auto 12px;padding:0 10px}
+.screenshot-viewer-caption h3{margin:0 0 5px;font-size:17px}
+.screenshot-viewer-caption p{font-size:15px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.screenshot-viewer-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px 4px}
+.screenshot-viewer-dots{display:flex;gap:5px;flex-wrap:wrap}
+.screenshot-viewer-dot{min-width:32px;min-height:32px;font-size:13px!important;padding:2px 7px}
+.screenshot-viewer-dot[aria-current=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.screenshot-full-link{font-size:13px}
+.screenshot-viewer button:focus-visible,.screenshot-cover:focus-visible{outline:3px solid #438c72;outline-offset:3px}
+@media(max-width:580px){.screenshot-viewer{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:10px}.screenshot-viewer-header{padding:8px 12px}.screenshot-viewer-content{padding:9px}.screenshot-viewer-stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.screenshot-viewer-arrow{width:32px;height:44px}.screenshot-viewer-frame img{height:clamp(180px,48dvh,500px)}.screenshot-viewer-caption{padding:0 4px;margin-top:12px}.screenshot-viewer-footer{padding-inline:4px}}
