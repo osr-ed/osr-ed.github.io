@@ -65,3 +65,20 @@
 .welcome-close:hover{background:#dce8df;color:var(--accent)}
 .welcome-close:focus-visible{outline:3px solid #438c72;outline-offset:2px}
 @media(max-width:580px){#welcome-message{padding-right:55px}.welcome-close{right:8px;top:8px}}
+
+/* Compact homepage application directory; leave detail pages unchanged. */
+.gallery .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gallery .project{padding:12px;gap:9px;border-radius:9px}
+.gallery .project-head{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:9px;min-height:0}
+.gallery .project-head h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.gallery .project .symbol{width:34px;height:34px;flex:0 0 34px;border-radius:7px}
+.gallery .project .symbol svg{width:22px;height:22px}
+.gallery .description{font-size:13px;line-height:1.45;min-height:0}
+.gallery .access{min-height:0;padding:5px 7px;font-size:11.5px;gap:5px}
+.gallery .access svg{width:13px;height:13px}
+.gallery .card-actions{gap:5px}
+.gallery .card-actions .app-about,.gallery .card-actions .launch{font-size:12.5px;line-height:1.35;padding:7px 8px;min-height:34px;display:flex;align-items:center;justify-content:center}
+.gallery .card-actions :focus-visible{outline:3px solid #438c72;outline-offset:2px}
+@media(max-width:1000px){.gallery .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.gallery .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.gallery .grid{grid-template-columns:minmax(0,1fr)}.gallery .card-actions{grid-template-columns:1fr 1fr}.gallery .card-actions .app-about,.gallery .card-actions .launch{min-height:44px}}
