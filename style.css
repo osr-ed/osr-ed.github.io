@@ -85,3 +85,6 @@
 
 /* Four desktop cards at approximately their original widths. */
 @media(min-width:1050px){.gallery .project-head{min-height:38px}.gallery .project{min-width:0;width:100%}}
+
+/* Permanent portfolio introduction and detailed philosophy on Home. */
+.home-intro{margin-top:24px;padding:22px 26px;font-size:16px;line-height:1.65}.home-intro p{margin-bottom:12px}.home-intro .signature{font-size:16px;margin-top:4px}.home-intro .continue-reading{margin:18px 0 0;padding-top:14px;border-top:1px solid #d3e0d7;font-size:14px;font-weight:600}.home-philosophy{padding-top:16px;scroll-margin-top:24px}.home-philosophy h2{margin-bottom:18px}@media(max-width:580px){.home-intro{padding:15px 16px;font-size:15px}.home-intro .continue-reading{font-size:14px}}
