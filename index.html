@@ -8,20 +8,26 @@
 <p>I am happy to share what I have developed free of charge. If you are interested in contributing your own tools or helping me further develop existing ones, I would love to hear from you.</p><p class="signature">— Tae</p></section><script>(function(){
   const intro=document.getElementById('welcome-message');
   const close=document.getElementById('welcome-close');
-  const key='osreducation.welcome.seen';
+  // New key: the older "seen" flag did not distinguish viewing from dismissal.
+  const key='osreducation.welcome.dismissed';
   if(!intro||!close)return;
-  let seen=false;
-  try{seen=localStorage.getItem(key)==='1';}catch{}
-  if(seen){intro.hidden=true;return;}
-  close.hidden=false;
-  // Remember the first display, not just dismissal. Nothing is sent to a server.
-  try{localStorage.setItem(key,'1');}catch{}
+  function isDismissed(){
+    try{return localStorage.getItem(key)==='1';}catch{return false;}
+  }
+  function sync(){
+    intro.hidden=isDismissed();
+    close.hidden=intro.hidden;
+  }
+  sync();
   close.addEventListener('click',()=>{
+    try{localStorage.setItem(key,'1');}catch{}
     intro.hidden=true;
+    close.hidden=true;
     const heading=document.getElementById('tools-heading');
     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
   });
-  window.addEventListener('pageshow',event=>{if(event.persisted)intro.hidden=true;});
+  window.addEventListener('pageshow',event=>{if(event.persisted)sync();});
+  window.addEventListener('storage',event=>{if(event.key===key||event.key===null)sync();});
 })();</script><section class="gallery quiz-group" aria-labelledby="tools-heading"><h2 id="tools-heading">Quizzing</h2><p class="section-intro">These interconnected tools share a common question structure.</p><div class="grid"><article class="project"><div class="project-head"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg></div><h3>Practice Quizzes</h3></div><p class="description">A platform for delivering adaptive practice questions that uses students' previous performance to help them focus their studying, reinforce knowledge, and develop consistent study habits.</p><div class="access"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span><strong>Access:</strong> All APU accounts</span></div><div class="card-actions"><a class="app-about" href="/apps/practice-quizzes/" aria-label="About Practice Quizzes">About this application</a><a class="launch" href="https://learning-platform.tjin-d5a.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Open Practice Quizzes">Open the app ↗</a></div></article>
 <article class="project"><div class="project-head"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/></svg></div><h3>Question Bank</h3></div><p class="description">A growing collection of original, educator-reviewed practice questions. The goal is to develop a shared question bank where educators can browse, select, and contribute questions over time.</p><div class="access"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span><strong>Access:</strong> Developer only</span></div><div class="card-actions"><a class="app-about" href="/apps/question-bank/" aria-label="About Question Bank">About this application</a><button type="button" class="launch" disabled aria-label="Open Question Bank (unavailable)">Open the app</button></div></article>
 <article class="project"><div class="project-head"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h1M12 8h4M8 12h1M12 12h4M8 16h1M12 16h4"/></svg></div><h3>AI-Assisted MCQ Generator</h3></div><p class="description">A tool that assists educators in developing multiple-choice questions while preserving their responsibility for reviewing accuracy, educational alignment, and question quality before use.</p><div class="access"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M2 12h20M12 2c5 5 5 15 0 20M12 2c-5 5-5 15 0 20"/></svg><span><strong>Access:</strong> Anyone with the link</span></div><div class="card-actions"><a class="app-about" href="/apps/ai-assisted-mcq-generator/" aria-label="About AI-Assisted MCQ Generator">About this application</a><a class="launch" href="https://jin-dissertation.github.io/dissertation-app/faculty" target="_blank" rel="noopener noreferrer" aria-label="Open AI-Assisted MCQ Generator">Open the app ↗</a></div></article>
